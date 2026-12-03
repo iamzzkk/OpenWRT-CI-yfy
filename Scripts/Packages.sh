@@ -66,7 +66,10 @@ UPDATE_PACKAGE "diskmanager" "4IceG/luci-app-mini-diskmanager" "main"
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"
 UPDATE_PACKAGE "viking" "VIKINGYFY/packages" "main" "" "axonhub gecoosac miniupnpd sing-box luci-app-homeproxy luci-app-timewol luci-app-upnp luci-app-wolplus luci-app-wolultra"
-
+# 删除 VIKINGYFY/packages 中的 HomeProxy，避免同名包重复
+rm -rf ./package/packages/luci-app-homeproxy
+# 引入 XiaoHaiSly 版本，同时保留仓库内配套的 hiddify-core
+UPDATE_PACKAGE "homeproxy" "XiaoHaiSly/luci-app-homeproxy" "main"
 UPDATE_PACKAGE "diskman" "sbwml/luci-app-diskman" "main"
 UPDATE_PACKAGE "mosdns" "sbwml/luci-app-mosdns" "v5" "" "v2dat"
 UPDATE_PACKAGE "openlist2" "sbwml/luci-app-openlist2" "main"

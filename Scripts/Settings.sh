@@ -5,7 +5,7 @@
 #移除luci-app-attendedsysupgrade
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
 #修改默认主题
-find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" {} +
+#find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" {} +
 # 保留 Bootstrap 依赖，新刷固件默认使用 MaoFan
 if [[ "$WRT_THEME" == "maofan" ]]; then
     sed -i -E "s|^([[:space:]]*option[[:space:]]+mediaurlbase[[:space:]]+).*|\1'/luci-static/maofan'|" \

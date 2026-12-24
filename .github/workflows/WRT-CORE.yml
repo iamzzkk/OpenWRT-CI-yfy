@@ -77,7 +77,6 @@ jobs:
         run: |
           sudo apt-get -yqq purge firefox
           sudo apt-get -yqq update
-          sudo apt-get -yqq full-upgrade
           sudo apt-get -yqq autoremove --purge
           sudo apt-get -yqq autoclean
           sudo apt-get -yqq clean
@@ -172,6 +171,7 @@ jobs:
           cd ./wrt/
 
           ./scripts/feeds update -a
+          python3 "$GITHUB_WORKSPACE/.github/scripts/migrate-pon-rust.py"
           ./scripts/feeds install -a
 
       - name: Custom Packages
@@ -221,7 +221,7 @@ jobs:
             make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
 
       - name: Collect Build Reports
-        if: ${{ !inputs.WRT_TEST && always() }}
+        if: ${{ !inputs.WRT_TEST && always() && steps.clone-code.outcome == 'success' }}
         continue-on-error: true
         run: |
           cd ./wrt/
@@ -229,7 +229,7 @@ jobs:
           $GITHUB_WORKSPACE/.github/scripts/collect-build-reports.sh
 
       - name: Upload Build Reports
-        if: ${{ !inputs.WRT_TEST && always() }}
+        if: ${{ !inputs.WRT_TEST && always() && steps.clone-code.outcome == 'success' }}
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:

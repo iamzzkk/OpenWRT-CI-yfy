@@ -10,6 +10,24 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPORT_DIR="${GITHUB_WORKSPACE:-$PWD}/build-reports"
 mkdir -p "$REPORT_DIR"
 
+# Native Rust is built by tools/rust and libstd-rust. Do not override its binaries.
+if [[ -f tools/rust/Makefile && -f include/rust-package.mk ]]; then
+    echo "Using native OpenWrt Rust toolchain" | tee "$REPORT_DIR/rust-toolchain.txt"
+    pon=feeds/pon_userspace/airoha-pon-daemons
+    if grep -Eq '^CONFIG_PACKAGE_airoha-pond=[ym]$' .config &&
+        grep -Fq './ci-crates/vendor' "$pon/Makefile"; then
+        (
+            cd "$pon"
+            mkdir -p ci-crates/.cargo
+            cd ci-crates
+            export PATH="$HOME/.cargo/bin:$PATH"
+            cargo vendor --locked --manifest-path ../src/Cargo.toml vendor > .cargo/config.toml
+            test -s .cargo/config.toml
+        )
+    fi
+    exit 0
+fi
+
 # Ask the feed for its target triple so CI and OpenWrt use the same mapping.
 RUST_TARGET=$(make --no-print-directory -s -f - TOPDIR="$PWD" ci-rust-target <<'MAKE'
 include $(TOPDIR)/rules.mk
